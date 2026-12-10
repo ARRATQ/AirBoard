@@ -39,7 +39,6 @@ type AuthHandler struct {
 	authSecurity        *utils.AuthSecurityManager // échecs par IP + identifiant
 	accountLockout      *utils.AuthSecurityManager // échecs par identifiant, toutes IP confondues
 	bcryptCost          int
-	security            config.SecurityConfig
 	gamificationService *services.GamificationService
 	dummyHashOnce       sync.Once
 	dummyHash           []byte
@@ -54,7 +53,6 @@ func NewAuthHandler(db *gorm.DB, authMiddleware *middleware.AuthMiddleware, sign
 		authSecurity:        utils.NewAuthSecurityManager(),
 		accountLockout:      utils.NewAuthSecurityManagerWithLimits(accountLockoutMaxAttempts, accountLockoutDuration),
 		bcryptCost:          cfg.Security.BcryptCost,
-		security:            cfg.Security,
 		gamificationService: gs,
 	}
 }
@@ -126,7 +124,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	}
 
 	// Domaine e-mail autorisé (après le mot de passe, pour ne rien révéler aux inconnus)
-	if !h.emailDomainAllowed(user.Email) {
+	if !h.emailDomainAllowed(c, user.Email) {
 		log.Printf("[Auth] Login refused for %s from IP %s: email domain not allowed", user.Email, clientIP)
 		respondEmailDomainNotAllowed(c, http.StatusForbidden)
 		return
@@ -198,9 +196,9 @@ func (h *AuthHandler) dummyPasswordHash() []byte {
 	return h.dummyHash
 }
 
-// emailDomainAllowed applique ALLOWED_EMAIL_DOMAINS (toute adresse si la liste est vide).
-func (h *AuthHandler) emailDomainAllowed(email string) bool {
-	return h.security.EmailDomainAllowed(email)
+// emailDomainAllowed applique les domaines autorisés des Paramètres (toute adresse si la liste est vide).
+func (h *AuthHandler) emailDomainAllowed(c *gin.Context, email string) bool {
+	return h.authMiddleware.EmailDomains().Allowed(c.Request.Context(), email)
 }
 
 // respondEmailDomainNotAllowed refuse une adresse hors des domaines autorisés.
@@ -249,7 +247,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	}
 
 	// Seules les adresses des domaines autorisés peuvent créer un compte
-	if !h.emailDomainAllowed(req.Email) {
+	if !h.emailDomainAllowed(c, req.Email) {
 		log.Printf("[Auth] Registration refused for %s from IP %s: email domain not allowed", req.Email, c.ClientIP())
 		respondEmailDomainNotAllowed(c, http.StatusForbidden)
 		return
@@ -400,7 +398,7 @@ func (h *AuthHandler) RefreshToken(c *gin.Context) {
 	}
 
 	// Un compte dont le domaine n'est plus autorisé ne prolonge pas sa session
-	if !h.emailDomainAllowed(user.Email) {
+	if !h.emailDomainAllowed(c, user.Email) {
 		respondEmailDomainNotAllowed(c, http.StatusUnauthorized)
 		return
 	}
@@ -568,7 +566,7 @@ func (h *AuthHandler) SSOAutoLogin(c *gin.Context) {
 		apierror.Respond(c, http.StatusUnauthorized, "Compte désactivé")
 		return
 	}
-	if !h.emailDomainAllowed(ssoUser.Email) {
+	if !h.emailDomainAllowed(c, ssoUser.Email) {
 		respondEmailDomainNotAllowed(c, http.StatusForbidden)
 		return
 	}

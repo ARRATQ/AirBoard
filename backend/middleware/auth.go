@@ -11,6 +11,7 @@ import (
 
 	"airboard/apierror"
 	"airboard/config"
+	"airboard/emaildomain"
 	"airboard/models"
 
 	"github.com/gin-gonic/gin"
@@ -27,10 +28,12 @@ type AuthMiddleware struct {
 	config    *config.Config
 	db        *gorm.DB
 	userCache *userStatusCache
+	// emailDomains : domaines e-mail autorisés (Paramètres de l'application)
+	emailDomains *emaildomain.Policy
 }
 
 func NewAuthMiddleware(cfg *config.Config, db *gorm.DB) *AuthMiddleware {
-	am := &AuthMiddleware{config: cfg, db: db}
+	am := &AuthMiddleware{config: cfg, db: db, emailDomains: emaildomain.NewPolicy(db)}
 	am.userCache = newUserStatusCache(userStatusTTL, am.loadUserStatus)
 	return am
 }
@@ -62,10 +65,21 @@ func (am *AuthMiddleware) loadUserStatus(ctx context.Context, userID uint) (user
 	return userStatus{
 		Role:             user.Role,
 		IsActive:         user.IsActive,
-		EmailAllowed:     am.config.Security.EmailDomainAllowed(user.Email),
+		EmailAllowed:     am.emailDomains.Allowed(ctx, user.Email),
 		Permissions:      permissions,
 		PermissionGroups: permissionGroups,
 	}, nil
+}
+
+// EmailDomains renvoie la politique des domaines e-mail autorisés, partagée par les
+// handlers de connexion.
+func (am *AuthMiddleware) EmailDomains() *emaildomain.Policy {
+	return am.emailDomains
+}
+
+// SetEmailDomains remplace la politique des domaines (tests).
+func (am *AuthMiddleware) SetEmailDomains(p *emaildomain.Policy) {
+	am.emailDomains = p
 }
 
 // InvalidateUserStatus oublie les droits mis en cache (après un changement de rôle).
@@ -119,7 +133,7 @@ func (am *AuthMiddleware) RequireAuth() gin.HandlerFunc {
 			c.Abort()
 			return
 		}
-		// Domaine e-mail retiré de ALLOWED_EMAIL_DOMAINS : la session en cours s'arrête aussi
+		// Domaine e-mail retiré des domaines autorisés : la session en cours s'arrête aussi
 		if !status.EmailAllowed {
 			apierror.RespondCode(c, http.StatusUnauthorized, apierror.CodeEmailDomainNotAllowed,
 				"Le domaine de votre adresse e-mail n'est pas autorisé sur cette plateforme")

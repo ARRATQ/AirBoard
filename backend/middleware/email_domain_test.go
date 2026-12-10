@@ -10,6 +10,7 @@ import (
 
 	"airboard/apierror"
 	"airboard/config"
+	"airboard/emaildomain"
 	"airboard/models"
 
 	"github.com/gin-gonic/gin"
@@ -60,8 +61,8 @@ func TestDetectSSORejectsEmailDomainNotAllowed(t *testing.T) {
 	cfg := &config.Config{}
 	cfg.SSO.Enabled = true
 	cfg.SSO.ProxySecret = "proxy-secret"
-	cfg.Security.AllowedEmailDomains = []string{"marocpme.gov.ma"}
-	m := &SSOMiddleware{config: cfg} // pas de base : le refus doit venir avant toute écriture
+	// pas de base : le refus doit venir avant toute écriture
+	m := &SSOMiddleware{config: cfg, emailDomains: emaildomain.Fixed("exemple.ma")}
 
 	r := gin.New()
 	r.Use(m.DetectSSO())

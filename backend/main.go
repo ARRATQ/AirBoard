@@ -29,7 +29,7 @@ func main() {
 		log.Fatalf("Erreur lors de la création des données initiales: %v", err)
 	}
 
-	logEmailDomainPolicy(db, cfg.Security)
+	logEmailDomainPolicy(db)
 
 	// Initialiser le service email global
 	InitEmailService(db, cfg)

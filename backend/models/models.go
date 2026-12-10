@@ -227,23 +227,25 @@ func (m *Media) MediaType() string {
 
 // AppSettings représente les paramètres de configuration de l'application
 type AppSettings struct {
-	ID                uint      `json:"id" gorm:"primaryKey"`
-	AppName           string    `json:"app_name" gorm:"default:'Airboard'"`
-	AppIcon           string    `json:"app_icon" gorm:"default:'lucide:layout-dashboard'"`
-	DashboardTitle    string    `json:"dashboard_title" gorm:"default:'Dashboard'"`
-	WelcomeMessage    string    `json:"welcome_message" gorm:"default:'Welcome to your application portal'"`     // Message pour la page Dashboard
-	HomePageMessage   string    `json:"home_page_message" gorm:"default:'Discover your personalized workspace'"` // Message pour la page d'accueil
-	SignupEnabled     bool      `json:"signup_enabled" gorm:"default:true"`                                      // Activer/désactiver l'inscription
-	DefaultGroupID    *uint     `json:"default_group_id" gorm:"default:null"`
-	HeroImageURL      string    `json:"hero_image_url" gorm:"default:''"`                   // URL de l'image de fond du hero (vide = gradient par défaut)
-	HeroImageURLDark  string    `json:"hero_image_url_dark" gorm:"default:''"`              // URL de l'image de fond du hero en mode sombre (vide = utilise hero_image_url)
-	HeroImagePosition string    `json:"hero_image_position" gorm:"default:'center center'"` // Position CSS background-position
-	ColorPalette      string    `json:"color_palette" gorm:"default:'claude'"`              // Palette de couleurs de l'interface
-	CustomAccentColor string    `json:"custom_accent_color" gorm:"default:'#d97757'"`       // Couleur accent personnalisée (legacy)
-	CustomPalettes    string    `json:"custom_palettes" gorm:"type:text;default:'[]'"`      // Palettes personnalisées (JSON)
-	NewsPerTab        int       `json:"news_per_tab" gorm:"default:5"`                      // Nombre d'articles par onglet sur la home
-	CreatedAt         time.Time `json:"created_at"`
-	UpdatedAt         time.Time `json:"updated_at"`
+	ID                uint   `json:"id" gorm:"primaryKey"`
+	AppName           string `json:"app_name" gorm:"default:'Airboard'"`
+	AppIcon           string `json:"app_icon" gorm:"default:'lucide:layout-dashboard'"`
+	DashboardTitle    string `json:"dashboard_title" gorm:"default:'Dashboard'"`
+	WelcomeMessage    string `json:"welcome_message" gorm:"default:'Welcome to your application portal'"`     // Message pour la page Dashboard
+	HomePageMessage   string `json:"home_page_message" gorm:"default:'Discover your personalized workspace'"` // Message pour la page d'accueil
+	SignupEnabled     bool   `json:"signup_enabled" gorm:"default:true"`                                      // Activer/désactiver l'inscription
+	DefaultGroupID    *uint  `json:"default_group_id" gorm:"default:null"`
+	HeroImageURL      string `json:"hero_image_url" gorm:"default:''"`                   // URL de l'image de fond du hero (vide = gradient par défaut)
+	HeroImageURLDark  string `json:"hero_image_url_dark" gorm:"default:''"`              // URL de l'image de fond du hero en mode sombre (vide = utilise hero_image_url)
+	HeroImagePosition string `json:"hero_image_position" gorm:"default:'center center'"` // Position CSS background-position
+	ColorPalette      string `json:"color_palette" gorm:"default:'claude'"`              // Palette de couleurs de l'interface
+	CustomAccentColor string `json:"custom_accent_color" gorm:"default:'#d97757'"`       // Couleur accent personnalisée (legacy)
+	CustomPalettes    string `json:"custom_palettes" gorm:"type:text;default:'[]'"`      // Palettes personnalisées (JSON)
+	NewsPerTab        int    `json:"news_per_tab" gorm:"default:5"`                      // Nombre d'articles par onglet sur la home
+	// Domaines e-mail autorisés à se connecter et à créer un compte (« a.ma, *.b.ma ») ; vide : tous
+	AllowedEmailDomains string    `json:"allowed_email_domains" gorm:"type:text;default:''"`
+	CreatedAt           time.Time `json:"created_at"`
+	UpdatedAt           time.Time `json:"updated_at"`
 }
 
 // AppSettingsRequest pour les requêtes de mise à jour
@@ -262,6 +264,8 @@ type AppSettingsRequest struct {
 	CustomAccentColor string `json:"custom_accent_color"` // Couleur accent personnalisée (optionnel)
 	CustomPalettes    string `json:"custom_palettes"`     // Palettes personnalisées JSON (optionnel)
 	NewsPerTab        int    `json:"news_per_tab"`        // Nombre d'articles par onglet (optionnel)
+	// Domaines e-mail autorisés (optionnel : absent, la liste ne change pas ; "" : tous)
+	AllowedEmailDomains *string `json:"allowed_email_domains"`
 }
 
 // ChangePasswordRequest pour les changements de mot de passe

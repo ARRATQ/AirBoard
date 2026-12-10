@@ -49,7 +49,6 @@ services:
       - PUBLIC_URL=${PUBLIC_URL:-http://localhost}
       - UPLOAD_DIR=/app/uploads
       - SIGNUP_ENABLED=${SIGNUP_ENABLED:-true}
-      - ALLOWED_EMAIL_DOMAINS=${ALLOWED_EMAIL_DOMAINS:-}
       - SSO_ENABLED=${SSO_ENABLED:-false}
       - SSO_PROXY_SECRET=${SSO_PROXY_SECRET:-}
       - SSO_AUTO_PROVISION=${SSO_AUTO_PROVISION:-true}

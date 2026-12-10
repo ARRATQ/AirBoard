@@ -2,11 +2,11 @@ package handlers
 
 import (
 	"airboard/apierror"
-	"airboard/config"
 	"airboard/middleware"
 	"airboard/models"
 	"airboard/services"
 	"airboard/utils"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -26,19 +26,17 @@ type OAuthHandler struct {
 	authMiddleware      *middleware.AuthMiddleware
 	stateManager        *utils.OAuthStateManager
 	gamificationService *services.GamificationService
-	security            config.SecurityConfig
 }
 
 // errOAuthEmailRefused : adresse hors des domaines autorisés ou non vérifiée par le fournisseur.
 var errOAuthEmailRefused = errors.New("oauth email refused")
 
-func NewOAuthHandler(db *gorm.DB, authMiddleware *middleware.AuthMiddleware, gs *services.GamificationService, security config.SecurityConfig) *OAuthHandler {
+func NewOAuthHandler(db *gorm.DB, authMiddleware *middleware.AuthMiddleware, gs *services.GamificationService) *OAuthHandler {
 	return &OAuthHandler{
 		db:                  db,
 		authMiddleware:      authMiddleware,
 		stateManager:        utils.NewOAuthStateManager(),
 		gamificationService: gs,
-		security:            security,
 	}
 }
 
@@ -271,7 +269,7 @@ func (h *OAuthHandler) OAuthCallback(c *gin.Context) {
 
 	// Créer ou récupérer l'utilisateur
 	log.Printf("[OAuth] Finding or creating user...")
-	user, err := h.findOrCreateOAuthUser(provider.ProviderName, userInfo)
+	user, err := h.findOrCreateOAuthUser(c.Request.Context(), provider.ProviderName, userInfo)
 	if errors.Is(err, errOAuthEmailRefused) {
 		log.Printf("[OAuth] ❌ %v", err)
 		respondEmailDomainNotAllowed(c, http.StatusForbidden)
@@ -423,7 +421,7 @@ func emailMarkedUnverified(userInfo map[string]interface{}) bool {
 }
 
 // findOrCreateOAuthUser trouve ou crée un utilisateur OAuth
-func (h *OAuthHandler) findOrCreateOAuthUser(providerName string, userInfo map[string]interface{}) (models.User, error) {
+func (h *OAuthHandler) findOrCreateOAuthUser(ctx context.Context, providerName string, userInfo map[string]interface{}) (models.User, error) {
 	var email, firstName, lastName, ssoID string
 
 	// Extraire les informations selon le provider
@@ -452,7 +450,7 @@ func (h *OAuthHandler) findOrCreateOAuthUser(providerName string, userInfo map[s
 		return models.User{}, fmt.Errorf("%w: %s not verified by %s", errOAuthEmailRefused, email, providerName)
 	}
 	// Ni création ni liaison de compte hors des domaines autorisés
-	if !h.security.EmailDomainAllowed(email) {
+	if !h.authMiddleware.EmailDomains().Allowed(ctx, email) {
 		return models.User{}, fmt.Errorf("%w: domain of %s not allowed (%s)", errOAuthEmailRefused, email, providerName)
 	}
 

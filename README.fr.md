@@ -1114,12 +1114,14 @@ NewsReaction → User + News (belongs-to)
 
 ### Domaines e-mail autorisés
 
-`ALLOWED_EMAIL_DOMAINS` limite la connexion et la création de comptes aux adresses de
-ces domaines, quel que soit le mode : mot de passe, inscription, Google, Microsoft ou
-Authentik (ex. `ALLOWED_EMAIL_DOMAINS=marocpme.gov.ma,*.partenaire.ma`). Un compte
-existant hors de ces domaines est refusé, session en cours comprise (moins d'une minute).
-Au démarrage, le serveur liste les comptes actifs refusés et prévient si aucun
-administrateur n'a une adresse autorisée. Vide : toute adresse est acceptée.
+Dans **Paramètres de l'application → Authentification**, l'admin règle les domaines e-mail
+autorisés (ex. `exemple.ma, *.partenaire.ma`). Seules ces adresses peuvent se connecter
+ou créer un compte, quel que soit le mode : mot de passe, inscription, Google, Microsoft
+ou Authentik. Un compte existant hors de ces domaines est refusé, session en cours
+comprise (moins d'une minute). L'enregistrement est refusé si la liste exclut l'adresse de
+l'admin qui la saisit. Au démarrage, le serveur liste les comptes actifs refusés. Vide :
+toute adresse est acceptée. En cas de blocage, vider la colonne
+`app_settings.allowed_email_domains` en base.
 
 ### Conformité OWASP 2025
 

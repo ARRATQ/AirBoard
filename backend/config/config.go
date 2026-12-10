@@ -22,9 +22,6 @@ type Config struct {
 
 type SecurityConfig struct {
 	BcryptCost int // Coût de hashage bcrypt (recommandé: 12 ou plus)
-	// AllowedEmailDomains limite la connexion et la création de comptes aux adresses
-	// de ces domaines (ALLOWED_EMAIL_DOMAINS). Vide : aucun filtre.
-	AllowedEmailDomains []string
 }
 
 type DatabaseConfig struct {
@@ -198,8 +195,7 @@ func LoadConfig() *Config {
 			S3SecretKey: getEnv("S3_SECRET_KEY", ""),
 		},
 		Security: SecurityConfig{
-			BcryptCost:          bcryptCost,
-			AllowedEmailDomains: parseEmailDomains(getEnv("ALLOWED_EMAIL_DOMAINS", "")),
+			BcryptCost: bcryptCost,
 		},
 	}
 }

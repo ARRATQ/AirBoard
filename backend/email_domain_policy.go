@@ -1,23 +1,30 @@
 package main
 
 import (
+	"context"
 	"log"
 	"strings"
 
-	"airboard/config"
+	"airboard/emaildomain"
 	"airboard/models"
 
 	"gorm.io/gorm"
 )
 
-// logEmailDomainPolicy annonce au démarrage la restriction ALLOWED_EMAIL_DOMAINS :
-// comptes actifs hors domaine (bloqués dès maintenant) et absence d'admin autorisé.
-func logEmailDomainPolicy(db *gorm.DB, sec config.SecurityConfig) {
-	if !sec.EmailDomainRestricted() {
-		log.Printf("⚠️ ALLOWED_EMAIL_DOMAINS est vide : toute adresse e-mail peut se connecter ou créer un compte")
+// logEmailDomainPolicy annonce au démarrage la restriction des domaines e-mail (réglée dans
+// Paramètres de l'application) : comptes actifs hors domaine et absence d'admin autorisé.
+func logEmailDomainPolicy(db *gorm.DB) {
+	domains, err := emaildomain.NewPolicy(db).Domains(context.Background())
+	if err != nil {
+		log.Printf("⚠️ %v", err)
 		return
 	}
-	log.Printf("🔒 Connexion limitée aux domaines e-mail : %s", strings.Join(sec.AllowedEmailDomains, ", "))
+	if len(domains) == 0 {
+		log.Printf("⚠️ Aucun domaine e-mail autorisé n'est réglé (Paramètres de l'application) : " +
+			"toute adresse peut se connecter ou créer un compte")
+		return
+	}
+	log.Printf("🔒 Connexion limitée aux domaines e-mail : %s", strings.Join(domains, ", "))
 
 	var users []models.User
 	if err := db.Select("id", "email", "role").Where("is_active = ?", true).Find(&users).Error; err != nil {
@@ -28,7 +35,7 @@ func logEmailDomainPolicy(db *gorm.DB, sec config.SecurityConfig) {
 	adminAllowed := false
 	var refused []string
 	for _, u := range users {
-		if sec.EmailDomainAllowed(u.Email) {
+		if emaildomain.Match(domains, u.Email) {
 			if u.Role == "admin" {
 				adminAllowed = true
 			}
@@ -42,10 +49,11 @@ func logEmailDomainPolicy(db *gorm.DB, sec config.SecurityConfig) {
 		if len(list) > shown {
 			list = list[:shown]
 		}
-		log.Printf("🔒 %d compte(s) actif(s) hors domaine autorisé, désormais refusé(s) : %s", len(refused), strings.Join(list, ", "))
+		log.Printf("🔒 %d compte(s) actif(s) hors domaine autorisé, refusé(s) : %s", len(refused), strings.Join(list, ", "))
 	}
 	if !adminAllowed {
-		log.Printf("⚠️ Aucun administrateur actif n'a une adresse dans ALLOWED_EMAIL_DOMAINS : " +
-			"plus aucun admin ne pourra se connecter. Ajoutez son domaine ou changez son adresse en base.")
+		log.Printf("⚠️ Aucun administrateur actif n'a une adresse dans les domaines autorisés : " +
+			"plus aucun admin ne peut se connecter. Videz app_settings.allowed_email_domains en base " +
+			"ou changez l'adresse d'un admin.")
 	}
 }

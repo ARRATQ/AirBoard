@@ -454,6 +454,21 @@
                   </label>
                 </div>
               </div>
+
+              <div class="form-group">
+                <label for="allowed_email_domains" class="form-label">{{ $t('settings.allowedEmailDomains') }}</label>
+                <input
+                  id="allowed_email_domains"
+                  v-model="form.allowed_email_domains"
+                  type="text"
+                  class="form-input"
+                  dir="ltr"
+                  autocomplete="off"
+                  spellcheck="false"
+                  :placeholder="$t('settings.allowedEmailDomainsPlaceholder')"
+                />
+                <p class="form-help">{{ $t('settings.allowedEmailDomainsHelp') }}</p>
+              </div>
             </div>
           </div>
 
@@ -1029,6 +1044,7 @@ const form = reactive({
   dashboard_title: '',
   welcome_message: '',
   signup_enabled: true,
+  allowed_email_domains: '',
   default_group_id: null,
   hero_image_url: '',
   hero_image_url_dark: '',
@@ -1148,6 +1164,7 @@ const loadSettings = async () => {
       welcome_message: data.welcome_message || t('settings.previewWelcome'),
       signup_enabled: data.signup_enabled !== undefined ? data.signup_enabled : true,
       default_group_id: data.default_group_id || null,
+      allowed_email_domains: data.allowed_email_domains || '',
       hero_image_url: data.hero_image_url || '',
       hero_image_url_dark: data.hero_image_url_dark || '',
       hero_image_position: data.hero_image_position || 'center center',
@@ -1315,7 +1332,10 @@ const handleSubmit = async () => {
     }
   } catch (error) {
     console.error('Error updating settings:', error)
-    appStore.showError(t('settings.updateError'))
+    // 400 : motif précis du serveur (ex. domaine invalide, liste qui exclurait votre adresse)
+    appStore.showError(error.response?.status === 400
+      ? apiErrorMessage(error, t('settings.updateError'))
+      : t('settings.updateError'))
   } finally {
     loading.value = false
   }

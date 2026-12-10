@@ -28,7 +28,7 @@ const (
 	CodeWeakPassword       = "weak_password"
 	CodeFileSecurity       = "file_security_violation"
 	CodeOAuthStateMismatch = "oauth_state_mismatch"
-	// Adresse e-mail hors des domaines autorisés (ALLOWED_EMAIL_DOMAINS)
+	// Adresse e-mail hors des domaines autorisés (Paramètres → Authentification)
 	CodeEmailDomainNotAllowed = "email_domain_not_allowed"
 )
 
