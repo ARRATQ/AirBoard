@@ -1190,6 +1190,16 @@ NewsReaction → User + News (belongs-to)
 
 ## Security
 
+### Allowed email domains
+
+In **Application settings → Authentication**, an admin sets the allowed email domains
+(e.g. `example.org, *.partner.org`). Only those addresses can sign in or create an
+account, whatever the method: password, sign-up, Google, Microsoft or Authentik. An
+existing account outside these domains is refused, including its current session (within a
+minute). Saving is refused when the list would exclude the admin's own address. At startup
+the server lists the active accounts it refuses. Empty: every address is accepted. If locked
+out, clear the `app_settings.allowed_email_domains` column in the database.
+
 ### OWASP 2025 Compliance
 
 Airboard implements OWASP security best practices:

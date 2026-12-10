@@ -438,6 +438,9 @@
     "authConfiguration": "Configuración de autenticación",
     "signupEnabled": "Habilitar registro de usuarios",
     "signupEnabledHelp": "Permitir que nuevos usuarios creen cuentas a través del formulario de registro. Si está deshabilitado, solo los administradores pueden crear nuevas cuentas de usuario.",
+    "allowedEmailDomains": "Dominios de correo autorizados",
+    "allowedEmailDomainsPlaceholder": "ejemplo.org, *.socio.org",
+    "allowedEmailDomainsHelp": "Solo las direcciones de estos dominios pueden iniciar sesión o crear una cuenta (contraseña, Google, Microsoft, Authentik). Sepárelos con comas; «*.dominio» también acepta subdominios. Las cuentas existentes fuera de estos dominios se bloquean en menos de un minuto. Déjelo vacío para aceptar cualquier dirección. Su propia dirección debe estar incluida.",
     "defaultGroupConfiguration": "Configuración del grupo predeterminado",
     "defaultGroup": "Grupo predeterminado para nuevos usuarios",
     "noDefaultGroup": "Sin grupo predeterminado (asignación manual)",
@@ -2987,6 +2990,7 @@
   },
   "auth": {
     "invalidInput": "Datos introducidos no válidos",
+    "emailDomainNotAllowed": "El dominio de su correo electrónico no está autorizado en esta plataforma. Utilice su dirección de correo profesional.",
     "fields": {
       "username": "Nombre de usuario",
       "usernamePlaceholder": "Tu nombre de usuario",

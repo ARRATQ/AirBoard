@@ -3,6 +3,7 @@ package middleware
 import (
 	"airboard/apierror"
 	"airboard/config"
+	"airboard/emaildomain"
 	"airboard/services"
 	"crypto/subtle"
 	"log"
@@ -45,14 +46,17 @@ type SSOMiddleware struct {
 	db        *gorm.DB
 	config    *config.Config
 	ssoMapper *services.SSOMapper
+	// emailDomains : domaines e-mail autorisés (partagée avec AuthMiddleware)
+	emailDomains *emaildomain.Policy
 }
 
 // NewSSOMiddleware crée une nouvelle instance de SSOMiddleware
-func NewSSOMiddleware(db *gorm.DB, cfg *config.Config) *SSOMiddleware {
+func NewSSOMiddleware(db *gorm.DB, cfg *config.Config, emailDomains *emaildomain.Policy) *SSOMiddleware {
 	return &SSOMiddleware{
-		db:        db,
-		config:    cfg,
-		ssoMapper: services.NewSSOMapper(db, cfg),
+		db:           db,
+		config:       cfg,
+		ssoMapper:    services.NewSSOMapper(db, cfg),
+		emailDomains: emailDomains,
 	}
 }
 
@@ -94,6 +98,14 @@ func (m *SSOMiddleware) DetectSSO() gin.HandlerFunc {
 		}
 
 		log.Printf("[SSO] Headers Authentik détectés pour: %s (%s) depuis le proxy de confiance (%s)", username, email, clientIP)
+
+		// Ni création ni mise à jour de compte hors des domaines autorisés
+		if !m.emailDomains.Allowed(c.Request.Context(), email) {
+			log.Printf("[SECURITY] Connexion SSO refusée pour %s : domaine e-mail non autorisé", email)
+			apierror.AbortCode(c, http.StatusForbidden, apierror.CodeEmailDomainNotAllowed,
+				"Le domaine de votre adresse e-mail n'est pas autorisé sur cette plateforme")
+			return
+		}
 
 		// Extraire les informations SSO
 		ssoInfo := &services.SSOUserInfo{

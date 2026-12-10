@@ -2,7 +2,10 @@ package handlers
 
 import (
 	"airboard/apierror"
+	"airboard/emaildomain"
 	"airboard/models"
+	"fmt"
+	"log"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -12,6 +15,49 @@ import (
 type SettingsHandler struct {
 	DB        *gorm.DB
 	homeCache *HomeCache
+	// emailDomains et onEmailDomainsChange : relecture des domaines autorisés après un changement
+	emailDomains         *emaildomain.Policy
+	onEmailDomainsChange func()
+}
+
+// UseEmailDomains branche la politique des domaines e-mail autorisés, invalidée (ainsi que
+// onChange, l'état des sessions) quand l'admin change la liste.
+func (h *SettingsHandler) UseEmailDomains(p *emaildomain.Policy, onChange func()) {
+	h.emailDomains = p
+	h.onEmailDomainsChange = onChange
+}
+
+// checkAllowedEmailDomains valide la liste saisie et refuse celle qui exclurait l'admin
+// qui l'enregistre (il ne pourrait plus se connecter pour la corriger).
+func (h *SettingsHandler) checkAllowedEmailDomains(c *gin.Context, raw string) (string, bool) {
+	normalized, err := emaildomain.Normalize(raw)
+	if err != nil {
+		apierror.Respond(c, http.StatusBadRequest, fmt.Sprintf("Domaines e-mail autorisés : %v", err))
+		return "", false
+	}
+	if normalized == "" {
+		return "", true
+	}
+	var admin models.User
+	if err := h.DB.Select("id", "email").First(&admin, c.GetUint("user_id")).Error; err != nil {
+		apierror.Respond(c, http.StatusInternalServerError, "Failed to check administrator email")
+		return "", false
+	}
+	if !emaildomain.Match(emaildomain.Parse(normalized), admin.Email) {
+		apierror.Respond(c, http.StatusBadRequest, fmt.Sprintf(
+			"Domaines e-mail autorisés : votre adresse (%s) n'en fait pas partie, vous ne pourriez plus vous connecter", admin.Email))
+		return "", false
+	}
+	return normalized, true
+}
+
+// emailDomainsChanged applique tout de suite une nouvelle liste de domaines autorisés.
+func (h *SettingsHandler) emailDomainsChanged(c *gin.Context, domains string) {
+	log.Printf("[Settings] Domaines e-mail autorisés modifiés par l'utilisateur %d : %q", c.GetUint("user_id"), domains)
+	h.emailDomains.Invalidate()
+	if h.onEmailDomainsChange != nil {
+		h.onEmailDomainsChange()
+	}
 }
 
 func NewSettingsHandler(db *gorm.DB) *SettingsHandler {
@@ -67,11 +113,22 @@ func (h *SettingsHandler) UpdateAppSettings(c *gin.Context) {
 		return
 	}
 
+	// Domaines e-mail autorisés : validés avant toute écriture
+	var allowedDomains string
+	if request.AllowedEmailDomains != nil {
+		var ok bool
+		if allowedDomains, ok = h.checkAllowedEmailDomains(c, *request.AllowedEmailDomains); !ok {
+			return
+		}
+	}
+
 	// Récupérer les paramètres existants
 	var settings models.AppSettings
+	domainsChanged := false
 	result := h.DB.First(&settings)
 	if result.Error != nil {
 		if result.Error == gorm.ErrRecordNotFound {
+			domainsChanged = allowedDomains != ""
 			// Créer de nouveaux paramètres
 			signupEnabled := true
 			if request.SignupEnabled != nil {
@@ -97,6 +154,7 @@ func (h *SettingsHandler) UpdateAppSettings(c *gin.Context) {
 				CustomPalettes:    request.CustomPalettes,
 				NewsPerTab:        newsPerTab,
 			}
+			settings.AllowedEmailDomains = allowedDomains
 
 			if err := h.DB.Create(&settings).Error; err != nil {
 				apierror.Respond(c, http.StatusInternalServerError, "Failed to create app settings")
@@ -126,11 +184,19 @@ func (h *SettingsHandler) UpdateAppSettings(c *gin.Context) {
 		if request.NewsPerTab > 0 {
 			settings.NewsPerTab = request.NewsPerTab
 		}
+		if request.AllowedEmailDomains != nil && settings.AllowedEmailDomains != allowedDomains {
+			settings.AllowedEmailDomains = allowedDomains
+			domainsChanged = true
+		}
 
 		if err := h.DB.Save(&settings).Error; err != nil {
 			apierror.Respond(c, http.StatusInternalServerError, "Failed to update app settings")
 			return
 		}
+	}
+
+	if domainsChanged {
+		h.emailDomainsChanged(c, settings.AllowedEmailDomains)
 	}
 
 	// Invalidate home cache
@@ -169,6 +235,7 @@ func (h *SettingsHandler) ResetAppSettings(c *gin.Context) {
 	settings.CustomAccentColor = "#d97757"
 	settings.CustomPalettes = "[]"
 	settings.NewsPerTab = 5
+	// Les domaines e-mail autorisés (sécurité) ne sont pas remis à zéro avec l'apparence
 
 	if result.Error == gorm.ErrRecordNotFound {
 		// Créer de nouveaux paramètres avec les valeurs par défaut

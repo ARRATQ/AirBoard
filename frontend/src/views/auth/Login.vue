@@ -185,7 +185,9 @@ const handleSubmit = async () => {
   } catch (error) {
     console.error('Login error:', error)
 
-    if (error.response?.status === 401) {
+    if (error.response?.data?.code === 'email_domain_not_allowed') {
+      appStore.showError(t('auth.emailDomainNotAllowed'))
+    } else if (error.response?.status === 401) {
       appStore.showError(t('auth.login.invalidCredentials'))
     } else if (error.response?.status === 422) {
       const validationErrors = error.response.data.errors

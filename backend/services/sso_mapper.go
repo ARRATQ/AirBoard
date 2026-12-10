@@ -73,7 +73,7 @@ func (m *SSOMapper) SyncUser(info *SSOUserInfo) (*models.User, error) {
 		user.Role = m.determineRole(info.Groups)
 		user.SSOProvider = "authentik"
 		user.SSOID = info.SSOID
-		user.IsActive = true
+		// IsActive n'est pas touché : un compte désactivé par un admin le reste
 
 		if err := m.db.Save(&user).Error; err != nil {
 			log.Printf("[SSO] Erreur lors de la mise à jour de l'utilisateur: %v", err)

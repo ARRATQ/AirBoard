@@ -28,6 +28,8 @@ const (
 	CodeWeakPassword       = "weak_password"
 	CodeFileSecurity       = "file_security_violation"
 	CodeOAuthStateMismatch = "oauth_state_mismatch"
+	// Adresse e-mail hors des domaines autorisés (Paramètres → Authentification)
+	CodeEmailDomainNotAllowed = "email_domain_not_allowed"
 )
 
 // CodeForStatus renvoie le code générique d'un statut HTTP d'erreur.
@@ -76,6 +78,11 @@ func RespondCode(c *gin.Context, status int, code, message string) {
 // Abort écrit l'erreur et interrompt la chaîne de middlewares.
 func Abort(c *gin.Context, status int, message string) {
 	c.AbortWithStatusJSON(status, Body(status, message))
+}
+
+// AbortCode écrit une erreur avec un code métier explicite et interrompt la chaîne.
+func AbortCode(c *gin.Context, status int, code, message string) {
+	c.AbortWithStatusJSON(status, models.ErrorResponse{Error: message, Code: code})
 }
 
 // InvalidBody répond 400 à un corps de requête illisible ou invalide, avec un

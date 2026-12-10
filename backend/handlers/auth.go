@@ -123,6 +123,13 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
+	// Domaine e-mail autorisé (après le mot de passe, pour ne rien révéler aux inconnus)
+	if !h.emailDomainAllowed(c, user.Email) {
+		log.Printf("[Auth] Login refused for %s from IP %s: email domain not allowed", user.Email, clientIP)
+		respondEmailDomainNotAllowed(c, http.StatusForbidden)
+		return
+	}
+
 	// Enregistrer la connexion réussie et nettoyer les tentatives échouées
 	h.authSecurity.RecordSuccessfulLogin(identifier)
 	h.accountLockout.RecordSuccessfulLogin(accountKey)
@@ -189,6 +196,17 @@ func (h *AuthHandler) dummyPasswordHash() []byte {
 	return h.dummyHash
 }
 
+// emailDomainAllowed applique les domaines autorisés des Paramètres (toute adresse si la liste est vide).
+func (h *AuthHandler) emailDomainAllowed(c *gin.Context, email string) bool {
+	return h.authMiddleware.EmailDomains().Allowed(c.Request.Context(), email)
+}
+
+// respondEmailDomainNotAllowed refuse une adresse hors des domaines autorisés.
+func respondEmailDomainNotAllowed(c *gin.Context, status int) {
+	apierror.RespondCode(c, status, apierror.CodeEmailDomainNotAllowed,
+		"Le domaine de votre adresse e-mail n'est pas autorisé sur cette plateforme")
+}
+
 // respondLoginLocked répond 429 avec le temps d'attente restant.
 func respondLoginLocked(c *gin.Context, remaining time.Duration) {
 	minutes := int(math.Ceil(remaining.Minutes()))
@@ -225,6 +243,13 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	var req models.RegisterRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		apierror.Respond(c, http.StatusBadRequest, "Données d'inscription invalides")
+		return
+	}
+
+	// Seules les adresses des domaines autorisés peuvent créer un compte
+	if !h.emailDomainAllowed(c, req.Email) {
+		log.Printf("[Auth] Registration refused for %s from IP %s: email domain not allowed", req.Email, c.ClientIP())
+		respondEmailDomainNotAllowed(c, http.StatusForbidden)
 		return
 	}
 
@@ -369,6 +394,12 @@ func (h *AuthHandler) RefreshToken(c *gin.Context) {
 	// Vérifier que le compte est actif
 	if !user.IsActive {
 		apierror.Respond(c, http.StatusUnauthorized, "Compte désactivé")
+		return
+	}
+
+	// Un compte dont le domaine n'est plus autorisé ne prolonge pas sa session
+	if !h.emailDomainAllowed(c, user.Email) {
+		respondEmailDomainNotAllowed(c, http.StatusUnauthorized)
 		return
 	}
 
@@ -533,6 +564,10 @@ func (h *AuthHandler) SSOAutoLogin(c *gin.Context) {
 	// Vérifier que le compte est actif
 	if !ssoUser.IsActive {
 		apierror.Respond(c, http.StatusUnauthorized, "Compte désactivé")
+		return
+	}
+	if !h.emailDomainAllowed(c, ssoUser.Email) {
+		respondEmailDomainNotAllowed(c, http.StatusForbidden)
 		return
 	}
 

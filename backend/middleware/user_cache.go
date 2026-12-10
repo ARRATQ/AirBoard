@@ -21,6 +21,8 @@ var errUserUnavailable = errors.New("utilisateur introuvable")
 type userStatus struct {
 	Role     string
 	IsActive bool
+	// EmailAllowed : l'adresse du compte est dans un domaine autorisé (Paramètres → Authentification)
+	EmailAllowed bool
 	// Permissions effectives {permission: portée} issues des rôles attribués
 	Permissions map[string]string
 	// PermissionGroups : pour chaque permission de portée « ses groupes », les groupes

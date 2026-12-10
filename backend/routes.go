@@ -24,7 +24,7 @@ func newRouter(cfg *config.Config, db *gorm.DB, storageService services.StorageS
 	gamificationService *services.GamificationService, chatHub *chat.Hub) *gin.Engine {
 	// Initialisation des middlewares
 	authMiddleware := middleware.NewAuthMiddleware(cfg, db)
-	ssoMiddleware := middleware.NewSSOMiddleware(db, cfg)
+	ssoMiddleware := middleware.NewSSOMiddleware(db, cfg, authMiddleware.EmailDomains())
 	csrfManager := middleware.NewCSRFManager()
 
 	mediaHandler := handlers.NewMediaHandler(db, storageService)
@@ -36,6 +36,7 @@ func newRouter(cfg *config.Config, db *gorm.DB, storageService services.StorageS
 	groupAdminHandler := handlers.NewGroupAdminHandler(db)
 	accessRolesHandler := handlers.NewAccessRolesHandler(db, authMiddleware.InvalidateUserStatus)
 	settingsHandler := handlers.NewSettingsHandler(db)
+	settingsHandler.UseEmailDomains(authMiddleware.EmailDomains(), authMiddleware.InvalidateUserStatus)
 	oauthHandler := handlers.NewOAuthHandler(db, authMiddleware, gamificationService)
 	favoritesHandler := handlers.NewFavoritesHandler(db)
 	analyticsHandler := handlers.NewAnalyticsHandler(db, gamificationService)

@@ -441,6 +441,9 @@
     "authConfiguration": "Authentication Configuration",
     "signupEnabled": "Enable User Registration",
     "signupEnabledHelp": "Allow new users to create accounts via the sign up form. When disabled, only administrators can create new user accounts.",
+    "allowedEmailDomains": "Allowed email domains",
+    "allowedEmailDomainsPlaceholder": "example.org, *.partner.org",
+    "allowedEmailDomainsHelp": "Only addresses in these domains can sign in or create an account (password, Google, Microsoft, Authentik). Separate them with commas; “*.domain” also accepts subdomains. Existing accounts outside these domains are blocked within a minute. Leave empty to accept any address. Your own address must be included.",
     "defaultGroupConfiguration": "Default Group Configuration",
     "defaultGroup": "Default Group for New Users",
     "noDefaultGroup": "No default group (manual assignment)",
@@ -2987,6 +2990,7 @@
   },
   "auth": {
     "invalidInput": "Invalid input data",
+    "emailDomainNotAllowed": "Your email domain is not allowed on this platform. Please use your work email address.",
     "fields": {
       "username": "Username",
       "usernamePlaceholder": "Your username",

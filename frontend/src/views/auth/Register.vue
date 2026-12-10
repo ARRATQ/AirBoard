@@ -292,6 +292,8 @@ const handleSubmit = async () => {
       } else {
         appStore.showError(t('auth.invalidInput'))
       }
+    } else if (error.response?.data?.code === 'email_domain_not_allowed') {
+      errors.value = { email: t('auth.emailDomainNotAllowed') }
     } else if (error.response?.data?.code === 'weak_password') {
       // Règle du backend plus stricte que la vérification locale : afficher son motif
       errors.value = { password: apiErrorMessage(error, t('auth.register.failed')) }
