@@ -40,7 +40,7 @@ func NewAuthMiddleware(cfg *config.Config, db *gorm.DB) *AuthMiddleware {
 func (am *AuthMiddleware) loadUserStatus(ctx context.Context, userID uint) (userStatus, error) {
 	var user models.User
 	err := am.db.WithContext(ctx).
-		Select("id", "role", "is_active").
+		Select("id", "email", "role", "is_active").
 		First(&user, userID).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return userStatus{}, errUserUnavailable
@@ -62,6 +62,7 @@ func (am *AuthMiddleware) loadUserStatus(ctx context.Context, userID uint) (user
 	return userStatus{
 		Role:             user.Role,
 		IsActive:         user.IsActive,
+		EmailAllowed:     am.config.Security.EmailDomainAllowed(user.Email),
 		Permissions:      permissions,
 		PermissionGroups: permissionGroups,
 	}, nil
@@ -115,6 +116,13 @@ func (am *AuthMiddleware) RequireAuth() gin.HandlerFunc {
 		}
 		if err != nil || !status.IsActive {
 			apierror.Respond(c, http.StatusUnauthorized, "Compte désactivé ou supprimé")
+			c.Abort()
+			return
+		}
+		// Domaine e-mail retiré de ALLOWED_EMAIL_DOMAINS : la session en cours s'arrête aussi
+		if !status.EmailAllowed {
+			apierror.RespondCode(c, http.StatusUnauthorized, apierror.CodeEmailDomainNotAllowed,
+				"Le domaine de votre adresse e-mail n'est pas autorisé sur cette plateforme")
 			c.Abort()
 			return
 		}

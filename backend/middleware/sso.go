@@ -95,6 +95,14 @@ func (m *SSOMiddleware) DetectSSO() gin.HandlerFunc {
 
 		log.Printf("[SSO] Headers Authentik détectés pour: %s (%s) depuis le proxy de confiance (%s)", username, email, clientIP)
 
+		// Ni création ni mise à jour de compte hors des domaines autorisés
+		if !m.config.Security.EmailDomainAllowed(email) {
+			log.Printf("[SECURITY] Connexion SSO refusée pour %s : domaine e-mail non autorisé", email)
+			apierror.AbortCode(c, http.StatusForbidden, apierror.CodeEmailDomainNotAllowed,
+				"Le domaine de votre adresse e-mail n'est pas autorisé sur cette plateforme")
+			return
+		}
+
 		// Extraire les informations SSO
 		ssoInfo := &services.SSOUserInfo{
 			Email:     email,

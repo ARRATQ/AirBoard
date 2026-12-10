@@ -8,6 +8,19 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
+### 🔒 Allowed Email Domains
+
+- **`ALLOWED_EMAIL_DOMAINS`** (comma-separated, `*.domain` for subdomains) restricts sign-in and
+  account creation to these email domains for every method: password, sign-up, Google, Microsoft
+  and Authentik. Empty keeps the previous behaviour (any address).
+- **Existing accounts outside the list are refused**, including sessions already open (within a
+  minute) and token refreshes. At startup the server logs the active accounts it now refuses and
+  warns when no administrator has an allowed address.
+- **Google addresses marked unverified are refused**, so a domain cannot be claimed without proof.
+- `SIGNUP_ENABLED` and `ALLOWED_EMAIL_DOMAINS` are now passed to the backend by both Docker Compose
+  files (`SIGNUP_ENABLED` was previously ignored there, so sign-up always stayed on unless turned
+  off in Settings).
+
 ### ✨ Built-in Help
 
 - **Help rebuilt and shown again** ("?" button at the bottom of the menu): 22 step-by-step guides

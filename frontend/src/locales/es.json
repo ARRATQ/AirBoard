@@ -2987,6 +2987,7 @@
   },
   "auth": {
     "invalidInput": "Datos introducidos no válidos",
+    "emailDomainNotAllowed": "El dominio de su correo electrónico no está autorizado en esta plataforma. Utilice su dirección de correo profesional.",
     "fields": {
       "username": "Nombre de usuario",
       "usernamePlaceholder": "Tu nombre de usuario",

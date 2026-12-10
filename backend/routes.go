@@ -36,7 +36,7 @@ func newRouter(cfg *config.Config, db *gorm.DB, storageService services.StorageS
 	groupAdminHandler := handlers.NewGroupAdminHandler(db)
 	accessRolesHandler := handlers.NewAccessRolesHandler(db, authMiddleware.InvalidateUserStatus)
 	settingsHandler := handlers.NewSettingsHandler(db)
-	oauthHandler := handlers.NewOAuthHandler(db, authMiddleware, gamificationService)
+	oauthHandler := handlers.NewOAuthHandler(db, authMiddleware, gamificationService, cfg.Security)
 	favoritesHandler := handlers.NewFavoritesHandler(db)
 	analyticsHandler := handlers.NewAnalyticsHandler(db, gamificationService)
 	reportsHandler := handlers.NewReportsHandler(db)

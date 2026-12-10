@@ -2987,6 +2987,7 @@
   },
   "auth": {
     "invalidInput": "Invalid input data",
+    "emailDomainNotAllowed": "Your email domain is not allowed on this platform. Please use your work email address.",
     "fields": {
       "username": "Username",
       "usernamePlaceholder": "Your username",

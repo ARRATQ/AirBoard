@@ -1112,6 +1112,15 @@ NewsReaction → User + News (belongs-to)
 
 ## Sécurité
 
+### Domaines e-mail autorisés
+
+`ALLOWED_EMAIL_DOMAINS` limite la connexion et la création de comptes aux adresses de
+ces domaines, quel que soit le mode : mot de passe, inscription, Google, Microsoft ou
+Authentik (ex. `ALLOWED_EMAIL_DOMAINS=marocpme.gov.ma,*.partenaire.ma`). Un compte
+existant hors de ces domaines est refusé, session en cours comprise (moins d'une minute).
+Au démarrage, le serveur liste les comptes actifs refusés et prévient si aucun
+administrateur n'a une adresse autorisée. Vide : toute adresse est acceptée.
+
 ### Conformité OWASP 2025
 
 Airboard implémente les meilleures pratiques de sécurité OWASP :

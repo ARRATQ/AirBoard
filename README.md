@@ -1190,6 +1190,15 @@ NewsReaction → User + News (belongs-to)
 
 ## Security
 
+### Allowed email domains
+
+`ALLOWED_EMAIL_DOMAINS` restricts sign-in and account creation to addresses in these
+domains, whatever the method: password, sign-up, Google, Microsoft or Authentik
+(e.g. `ALLOWED_EMAIL_DOMAINS=example.org,*.partner.org`). An existing account outside
+these domains is refused, including its current session (within a minute). At startup
+the server lists the active accounts it now refuses and warns when no administrator has
+an allowed address. Empty: every address is accepted.
+
 ### OWASP 2025 Compliance
 
 Airboard implements OWASP security best practices:
