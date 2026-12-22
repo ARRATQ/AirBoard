@@ -8,6 +8,19 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
+### 🤖 AI Assistants (MCP Server)
+
+- **AI assistants can connect to AirBoard** (Claude or any MCP client) at `<PUBLIC_URL>/mcp` to
+  read, create, update and publish articles, events, polls and announcements. Off by default:
+  enable it in Settings → Access & authentication.
+- **Each person approves their own connection** on a consent page (OAuth 2.1 with PKCE). The
+  assistant acts with that person's account and exact permissions; only accounts allowed to publish
+  can connect, and it cannot delete anything.
+- Administrators see the active connections and can disconnect them. Turning the setting off,
+  disabling an account or excluding its email domain cuts access immediately or within a minute.
+- Signing in with Google or Microsoft now returns to the page first requested.
+- The backend now requires Go 1.25+ (the Docker image is updated).
+
 ### 🔒 Allowed Email Domains
 
 - **Allowed email domains in Settings → Authentication** (comma-separated, `*.domain` for

@@ -2986,7 +2986,8 @@
     "AdminEventNew": "Nuevo evento",
     "CommentModeration": "Moderación de comentarios",
     "Unauthorized": "Acceso denegado",
-    "NotFound": "Página no encontrada"
+    "NotFound": "Página no encontrada",
+    "McpAuthorize": "Conectar un asistente de IA"
   },
   "auth": {
     "invalidInput": "Datos introducidos no válidos",
@@ -3223,6 +3224,45 @@
       "admin-directory": "Gestionar el directorio",
       "admin-content": "Anuncios, medios y ajustes del contenido",
       "admin-system": "Ajustes y seguimiento"
+    }
+  },
+  "mcp": {
+    "consent": {
+      "heading": "Conectar un asistente de IA",
+      "title": "¿Permitir que «{client}» use AirBoard?",
+      "loading": "Comprobando la solicitud…",
+      "allows": "En su nombre, este asistente podrá:",
+      "read": "leer los contenidos que usted gestiona, incluidos los borradores;",
+      "publish": "crear, modificar y publicar artículos, eventos, encuestas y anuncios.",
+      "sameRights": "Tiene exactamente sus permisos, ni uno más. Lo que publica lleva su nombre y puede notificarse por correo. No puede eliminar nada.",
+      "account": "Su cuenta",
+      "returnsTo": "Acceso enviado a",
+      "checkHost": "El asistente elige su propio nombre. Compruebe que esta dirección es la del servicio que usted utiliza y rechace si no lo ha solicitado.",
+      "checkLocal": "El acceso se dará a una aplicación de este ordenador. Rechace si no acaba de iniciar la conexión usted mismo.",
+      "allow": "Permitir",
+      "deny": "Rechazar",
+      "noRights": "Su cuenta no tiene ningún permiso de publicación que confiar a un asistente. Consulte a su administrador.",
+      "failed": "No se pudo procesar la solicitud."
+    },
+    "settings": {
+      "title": "Asistentes de IA (MCP)",
+      "enabled": "Permitir la conexión de asistentes de IA",
+      "enabledHelp": "Claude u otro asistente compatible con MCP puede publicar artículos, eventos, encuestas y anuncios en nombre de una persona con permiso, tras su consentimiento. Desactivarlo corta de inmediato todas las conexiones.",
+      "url": "Dirección para el asistente",
+      "copy": "Copiar",
+      "copied": "Dirección copiada",
+      "copyError": "No se pudo copiar: seleccione la dirección y cópiela.",
+      "urlHelp": "En Claude: Configuración → Conectores → Añadir conector personalizado, y pegue esta dirección. Guarde antes los ajustes.",
+      "urlMismatch": "Esta dirección no coincide con el sitio que está usando ({origin}). Corrija la variable PUBLIC_URL del servidor; si no, la conexión fallará.",
+      "connections": "Conexiones activas",
+      "noConnection": "Ningún asistente conectado.",
+      "lastUsed": "último uso: {date}",
+      "neverUsed": "nunca usado",
+      "revoke": "Desconectar",
+      "revokeConfirm": "¿Desconectar «{client}» de la cuenta {user}? El asistente tendrá que pedir permiso de nuevo.",
+      "revoked": "Asistente desconectado",
+      "revokeError": "No se pudo desconectar.",
+      "loadError": "No se pudieron cargar las conexiones."
     }
   }
 }

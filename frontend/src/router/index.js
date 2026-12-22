@@ -7,6 +7,7 @@ const Dashboard = () => import('@/views/dashboard/Dashboard.vue')
 const Login = () => import('@/views/auth/Login.vue')
 const Register = () => import('@/views/auth/Register.vue')
 const OAuthCallback = () => import('@/views/auth/OAuthCallback.vue')
+const McpAuthorize = () => import('@/views/auth/McpAuthorize.vue')
 
 // Admin views
 const AppGroupsManagement = () => import('@/views/admin/AppGroupsManagement.vue')
@@ -243,6 +244,16 @@ const routes = [
     component: OAuthCallback,
     meta: {
       title: 'Authentification OAuth'
+    }
+  },
+  {
+    // Accord donné à un assistant IA (l'adresse est annoncée par le backend, mcpserver)
+    path: '/auth/mcp',
+    name: 'McpAuthorize',
+    component: McpAuthorize,
+    meta: {
+      requiresAuth: true,
+      title: 'Connexion d\'un assistant IA'
     }
   },
   {

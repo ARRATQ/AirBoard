@@ -10,6 +10,7 @@ import (
 	"airboard/apierror"
 	"airboard/config"
 	"airboard/handlers"
+	"airboard/mcpserver"
 	"airboard/middleware"
 	"airboard/models"
 	"airboard/services"
@@ -600,6 +601,9 @@ func newRouter(cfg *config.Config, db *gorm.DB, storageService services.StorageS
 			admin.PUT("/directory/fields/:id", directoryHandler.UpdateField)
 			admin.DELETE("/directory/fields/:id", directoryHandler.DeleteField)
 		}
+
+		// Connexion d'assistants IA (serveur MCP), activée dans Paramètres → Authentification
+		mcpserver.New(cfg, db, authMiddleware).Register(router, protected, admin)
 
 		// Sondages : permission polls.manage, sur tout le site par /editor, limitée aux groupes
 		// de la personne par /group-admin.

@@ -40,6 +40,7 @@ var persistedModels = []interface{}{
 	&models.Chatbot{}, &models.OrgUnit{}, &models.OrgPosition{}, &models.DirectoryPerson{},
 	&models.PositionAssignment{}, &models.DirectoryField{},
 	&models.AccessRole{}, &models.AccessRolePermission{},
+	&models.MCPClient{}, &models.MCPAuthCode{}, &models.MCPConnection{},
 }
 
 func openMigrationTestDB(t *testing.T) *gorm.DB {

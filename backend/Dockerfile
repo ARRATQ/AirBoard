@@ -1,5 +1,5 @@
 # Build stage
-FROM golang:1.24-alpine AS builder
+FROM golang:1.27-alpine AS builder
 
 # Installation des dépendances système
 RUN apk add --no-cache git ca-certificates tzdata curl

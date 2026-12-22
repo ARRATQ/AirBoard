@@ -14,6 +14,16 @@
 - **Apparence** : les palettes de couleurs du portail ;
 - **Zone de danger** : réinitialisation de la base. À n'utiliser qu'en connaissance de cause : elle efface les données.
 
+## Assistants IA
+
+Dans **Accès et authentification**, **Autoriser la connexion d'assistants IA** permet à Claude, ou à un autre assistant compatible MCP, de publier des articles, événements, sondages et annonces.
+
+1. Activez l'option et enregistrez.
+2. Copiez l'adresse affichée et ajoutez-la dans l'assistant comme connecteur personnalisé.
+3. Connectez-vous à AirBoard et cliquez sur **Autoriser**.
+
+L'assistant a les mêmes droits que la personne qui l'a autorisé, publie sous son nom et ne peut rien supprimer. **Déconnecter** retire l'accès aussitôt.
+
 ## Connexion OAuth
 
 [Connexion OAuth](/admin/oauth) configure la connexion par Microsoft ou Google :

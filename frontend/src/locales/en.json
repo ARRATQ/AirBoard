@@ -2986,7 +2986,8 @@
     "AdminEventNew": "New event",
     "CommentModeration": "Comment moderation",
     "Unauthorized": "Access denied",
-    "NotFound": "Page not found"
+    "NotFound": "Page not found",
+    "McpAuthorize": "Connect an AI assistant"
   },
   "auth": {
     "invalidInput": "Invalid input data",
@@ -3223,6 +3224,45 @@
       "admin-directory": "Managing the directory",
       "admin-content": "Announcements, media and content settings",
       "admin-system": "Settings and monitoring"
+    }
+  },
+  "mcp": {
+    "consent": {
+      "heading": "Connect an AI assistant",
+      "title": "Allow “{client}” to use AirBoard?",
+      "loading": "Checking the request…",
+      "allows": "On your behalf, this assistant will be able to:",
+      "read": "read the content you manage, drafts included;",
+      "publish": "create, edit and publish articles, events, polls and announcements.",
+      "sameRights": "It has exactly your permissions, no more. What it publishes carries your name and may be notified by email. It cannot delete anything.",
+      "account": "Your account",
+      "returnsTo": "Access sent to",
+      "checkHost": "The assistant chooses its own name. Check that this address belongs to the service you use, and deny if you did not ask for this.",
+      "checkLocal": "Access will be given to an application on this computer. Deny if you did not just start the connection yourself.",
+      "allow": "Allow",
+      "deny": "Deny",
+      "noRights": "Your account has no publishing permission to give an assistant. Ask your administrator.",
+      "failed": "The request could not be processed."
+    },
+    "settings": {
+      "title": "AI assistants (MCP)",
+      "enabled": "Allow AI assistants to connect",
+      "enabledHelp": "Claude or another MCP-compatible assistant can publish articles, events, polls and announcements on behalf of a person who has the permission, once they agree. Turning this off cuts all connections immediately.",
+      "url": "Address to give the assistant",
+      "copy": "Copy",
+      "copied": "Address copied",
+      "copyError": "Could not copy: select the address and copy it.",
+      "urlHelp": "In Claude: Settings → Connectors → Add custom connector, then paste this address. Save the settings first.",
+      "urlMismatch": "This address does not match the site you are using ({origin}). Fix the server's PUBLIC_URL variable, otherwise connecting will fail.",
+      "connections": "Active connections",
+      "noConnection": "No assistant connected.",
+      "lastUsed": "last used: {date}",
+      "neverUsed": "never used",
+      "revoke": "Disconnect",
+      "revokeConfirm": "Disconnect “{client}” from {user}'s account? The assistant will have to ask for permission again.",
+      "revoked": "Assistant disconnected",
+      "revokeError": "Disconnecting failed.",
+      "loadError": "The connections could not be loaded."
     }
   }
 }

@@ -14,6 +14,16 @@
 - **Appearance**: the portal's colour palettes;
 - **Danger Zone**: database reset. Only use it if you know what you are doing: it erases data.
 
+## AI assistants
+
+In **Access & authentication**, **Allow AI assistants to connect** lets Claude, or another MCP-compatible assistant, publish articles, events, polls and announcements.
+
+1. Turn the option on and save.
+2. Copy the address shown and add it to the assistant as a custom connector.
+3. Sign in to AirBoard and click **Allow**.
+
+The assistant has the same permissions as the person who allowed it, publishes under their name and cannot delete anything. **Disconnect** removes access immediately.
+
 ## OAuth sign-in
 
 [OAuth sign-in](/admin/oauth) sets up sign-in with Microsoft or Google:

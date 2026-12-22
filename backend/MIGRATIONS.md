@@ -23,6 +23,7 @@ GORM ne crée plus rien : `AutoMigrate` n'est plus appelé.
 | `00009_groupes_attribution_roles.sql` | Groupes choisis à l'attribution d'un rôle (`user_access_role_groups`) : pour ce compte, les permissions de portée « ses groupes » du rôle couvrent ces groupes au lieu de ceux dont il est membre. Sans groupe choisi, rien ne change. |
 | `00010_groupes_hierarchie_trombinoscope.sql` | Groupes hiérarchiques (`groups.parent_id`) : un membre d'un sous-groupe voit ce qui cible les groupes au-dessus, un rôle limité à un groupe couvre ses sous-groupes (vue `user_effective_groups`). Lien entité du trombinoscope → groupe (`org_units.group_id`) et origine des appartenances (`user_groups.source` : `manual` ou `directory`) ; la synchronisation ne retire que les appartenances `directory`. |
 | `00011_domaines_email_autorises.sql` | Domaines e-mail autorisés (`app_settings.allowed_email_domains`), réglés dans Paramètres → Authentification ; vide : toute adresse. |
+| `00012_connexion_mcp.sql` | Connexion d'assistants IA (serveur MCP) : interrupteur `app_settings.mcp_enabled` (désactivé par défaut), applications enregistrées (`mcp_clients`), codes d'autorisation (`mcp_auth_codes`) et connexions accordées (`mcp_connections`). Seules les empreintes des jetons sont stockées. |
 
 ## Ajouter une migration
 

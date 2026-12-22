@@ -155,6 +155,7 @@ func (h *SettingsHandler) UpdateAppSettings(c *gin.Context) {
 				NewsPerTab:        newsPerTab,
 			}
 			settings.AllowedEmailDomains = allowedDomains
+			settings.MCPEnabled = request.MCPEnabled != nil && *request.MCPEnabled
 
 			if err := h.DB.Create(&settings).Error; err != nil {
 				apierror.Respond(c, http.StatusInternalServerError, "Failed to create app settings")
@@ -187,6 +188,10 @@ func (h *SettingsHandler) UpdateAppSettings(c *gin.Context) {
 		if request.AllowedEmailDomains != nil && settings.AllowedEmailDomains != allowedDomains {
 			settings.AllowedEmailDomains = allowedDomains
 			domainsChanged = true
+		}
+		if request.MCPEnabled != nil && settings.MCPEnabled != *request.MCPEnabled {
+			settings.MCPEnabled = *request.MCPEnabled
+			log.Printf("[Settings] Connexion d'assistants IA (MCP) : %t, par l'utilisateur %d", settings.MCPEnabled, c.GetUint("user_id"))
 		}
 
 		if err := h.DB.Save(&settings).Error; err != nil {
@@ -235,7 +240,7 @@ func (h *SettingsHandler) ResetAppSettings(c *gin.Context) {
 	settings.CustomAccentColor = "#d97757"
 	settings.CustomPalettes = "[]"
 	settings.NewsPerTab = 5
-	// Les domaines e-mail autorisés (sécurité) ne sont pas remis à zéro avec l'apparence
+	// Les domaines e-mail autorisés et l'accès MCP (sécurité) ne sont pas remis à zéro avec l'apparence
 
 	if result.Error == gorm.ErrRecordNotFound {
 		// Créer de nouveaux paramètres avec les valeurs par défaut

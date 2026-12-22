@@ -87,6 +87,33 @@ func (am *AuthMiddleware) InvalidateUserStatus() {
 	am.userCache.Clear()
 }
 
+// Access décrit les droits actuels d'un compte, hors requête HTTP authentifiée (serveur MCP).
+type Access struct {
+	Role        string
+	Permissions map[string]string
+}
+
+// Scope renvoie la portée d'une permission ("" sans elle) ; l'admin a tout, partout.
+func (a Access) Scope(permission string) string {
+	if a.Role == "admin" {
+		return models.ScopeAll
+	}
+	return a.Permissions[permission]
+}
+
+// UserAccess relit les droits d'un compte avec les mêmes règles que RequireAuth. ok vaut false
+// si le compte est supprimé, désactivé ou hors des domaines e-mail autorisés.
+func (am *AuthMiddleware) UserAccess(ctx context.Context, userID uint) (access Access, ok bool, err error) {
+	status, err := am.userCache.Get(ctx, userID)
+	if errors.Is(err, errUserUnavailable) {
+		return Access{}, false, nil
+	}
+	if err != nil {
+		return Access{}, false, err
+	}
+	return Access{Role: status.Role, Permissions: status.Permissions}, status.IsActive && status.EmailAllowed, nil
+}
+
 // RequireAuth middleware pour vérifier l'authentification
 func (am *AuthMiddleware) RequireAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {
