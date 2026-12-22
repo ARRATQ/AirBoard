@@ -14,6 +14,16 @@
 - **Apariencia**: las paletas de colores del portal;
 - **Zona de peligro**: reinicio de la base de datos. Úsela solo si sabe lo que hace: borra datos.
 
+## Asistentes de IA
+
+En **Acceso y autenticación**, **Permitir la conexión de asistentes de IA** permite que Claude, u otro asistente compatible con MCP, publique artículos, eventos, encuestas y anuncios.
+
+1. Active la opción y guarde.
+2. Copie la dirección mostrada y añádala en el asistente como conector personalizado.
+3. Inicie sesión en AirBoard y haga clic en **Permitir**.
+
+El asistente tiene los mismos permisos que la persona que lo autorizó, publica en su nombre y no puede eliminar nada. **Desconectar** retira el acceso de inmediato.
+
 ## Inicio de sesión OAuth
 
 [Inicio de sesión OAuth](/admin/oauth) configura la conexión con Microsoft o Google:

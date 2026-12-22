@@ -2986,7 +2986,8 @@
     "AdminEventNew": "Nouvel événement",
     "CommentModeration": "Modération des commentaires",
     "Unauthorized": "Accès non autorisé",
-    "NotFound": "Page introuvable"
+    "NotFound": "Page introuvable",
+    "McpAuthorize": "Connexion d'un assistant IA"
   },
   "auth": {
     "invalidInput": "Données saisies invalides",
@@ -3223,6 +3224,45 @@
       "admin-directory": "Gérer le trombinoscope",
       "admin-content": "Annonces, médias et réglages du contenu",
       "admin-system": "Paramètres et suivi"
+    }
+  },
+  "mcp": {
+    "consent": {
+      "heading": "Connexion d'un assistant IA",
+      "title": "Autoriser « {client} » à utiliser AirBoard ?",
+      "loading": "Vérification de la demande…",
+      "allows": "Cet assistant pourra, en votre nom :",
+      "read": "lire les contenus que vous gérez, brouillons compris ;",
+      "publish": "créer, modifier et publier des articles, événements, sondages et annonces.",
+      "sameRights": "Il a exactement vos droits, pas plus. Ce qu'il publie est signé de votre nom et peut être notifié par e-mail. Il ne peut rien supprimer.",
+      "account": "Votre compte",
+      "returnsTo": "Accès envoyé à",
+      "checkHost": "Le nom de l'assistant est déclaré par lui-même. Vérifiez que cette adresse est bien celle du service que vous utilisez, et refusez si vous n'avez rien demandé.",
+      "checkLocal": "L'accès sera donné à une application de cet ordinateur. Refusez si vous ne venez pas de lancer la connexion vous-même.",
+      "allow": "Autoriser",
+      "deny": "Refuser",
+      "noRights": "Votre compte n'a aucun droit de publication à confier à un assistant. Demandez à votre administrateur.",
+      "failed": "La demande n'a pas pu être traitée."
+    },
+    "settings": {
+      "title": "Assistants IA (MCP)",
+      "enabled": "Autoriser la connexion d'assistants IA",
+      "enabledHelp": "Claude ou un autre assistant compatible MCP peut publier des articles, événements, sondages et annonces au nom d'une personne qui en a le droit, après son accord. Désactiver coupe aussitôt toutes les connexions.",
+      "url": "Adresse à donner à l'assistant",
+      "copy": "Copier",
+      "copied": "Adresse copiée",
+      "copyError": "Copie impossible : sélectionnez l'adresse et copiez-la.",
+      "urlHelp": "Dans Claude : Paramètres → Connecteurs → Ajouter un connecteur personnalisé, puis collez cette adresse. Enregistrez d'abord les paramètres.",
+      "urlMismatch": "Cette adresse ne correspond pas au site que vous utilisez ({origin}). Corrigez la variable PUBLIC_URL du serveur, sinon la connexion échouera.",
+      "connections": "Connexions actives",
+      "noConnection": "Aucun assistant connecté.",
+      "lastUsed": "dernière utilisation : {date}",
+      "neverUsed": "jamais utilisé",
+      "revoke": "Déconnecter",
+      "revokeConfirm": "Déconnecter « {client} » du compte {user} ? L'assistant devra demander un nouvel accord.",
+      "revoked": "Assistant déconnecté",
+      "revokeError": "La déconnexion a échoué.",
+      "loadError": "Les connexions n'ont pas pu être chargées."
     }
   }
 }

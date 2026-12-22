@@ -26,6 +26,7 @@ import { useI18n } from 'vue-i18n'
 import { apiErrorMessage } from '@/services/apiError'
 import { useAuthStore } from '@/stores/auth'
 import { oauthService } from '@/services/api'
+import { takeRedirect } from '@/utils/postLogin'
 import { Icon } from '@iconify/vue'
 
 const { t } = useI18n()
@@ -107,8 +108,8 @@ onMounted(async () => {
       authStore.setRefreshToken(response.refresh_token)
       authStore.setUser(userData)
 
-      // Rediriger vers la page d'accueil
-      await router.push('/home')
+      // Page demandée avant la connexion, sinon l'accueil
+      await router.push(takeRedirect())
     } else {
       throw new Error('Réponse invalide du serveur')
     }

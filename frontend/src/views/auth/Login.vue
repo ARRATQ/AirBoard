@@ -130,6 +130,7 @@ import { Icon } from '@iconify/vue'
 import { useAuthStore } from '@/stores/auth'
 import { useAppStore } from '@/stores/app'
 import { oauthService, authService } from '@/services/api'
+import { rememberRedirect, takeRedirect } from '@/utils/postLogin'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -232,6 +233,7 @@ const handleOAuthLogin = async (provider) => {
     sessionStorage.setItem('oauth_state', state)
     sessionStorage.setItem('oauth_nonce', nonce)
     sessionStorage.setItem('oauth_provider', provider.provider_name)
+    rememberRedirect(route.query.redirect)
 
     // Rediriger vers la page OAuth du provider
     window.location.href = auth_url
@@ -286,7 +288,7 @@ const handleOAuthCallback = async (code, state, nonce) => {
     sessionStorage.removeItem('oauth_provider')
 
     appStore.showSuccess(t('auth.login.welcomeToast'))
-    await router.replace('/home')
+    await router.replace(takeRedirect())
   } catch (error) {
     console.error('OAuth callback error:', error)
     appStore.showError(t('auth.oauth.failed'))

@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)](https://docker.com)
-[![Go](https://img.shields.io/badge/Go-1.21+-00ADD8.svg)](https://golang.org)
+[![Go](https://img.shields.io/badge/Go-1.25+-00ADD8.svg)](https://golang.org)
 [![Vue.js](https://img.shields.io/badge/Vue.js-3.0+-4FC08D.svg)](https://vuejs.org)
 [![SSO](https://img.shields.io/badge/SSO-Authentik-orange.svg)](https://goauthentik.io)
 
@@ -291,6 +291,21 @@ Airboard transforme la façon dont les organisations gèrent leurs ressources nu
   portée : tout le site ou ses groupes), et les guides d'administration pour l'admin seulement
 - Rédigés dans les quatre langues et livrés avec l'application (`frontend/src/help/content/<langue>/`)
 
+### Assistants IA (MCP)
+
+AirBoard est un serveur MCP : Claude, ou tout assistant qui accepte les serveurs MCP distants, peut
+rédiger et publier des articles, événements, sondages et annonces pour une personne qui en a le droit.
+
+1. Renseignez dans `PUBLIC_URL` l'adresse publique HTTPS du site, telle que les gens la tapent.
+2. Activez **Réglages → Accès et authentification → Autoriser la connexion d'assistants IA**, puis enregistrez.
+3. Dans l'assistant, ajoutez un connecteur personnalisé avec l'adresse affichée (`https://votre-domaine.com/mcp`).
+4. Connectez-vous à AirBoard et autorisez la connexion.
+
+L'assistant a exactement les droits de la personne qui l'a autorisé, publie sous son nom et ne peut
+rien supprimer. L'admin peut le déconnecter depuis la même page. Claude sur le web se connecte depuis
+les serveurs d'Anthropic : le site doit être joignable depuis internet (voir les
+[adresses IP d'Anthropic](https://docs.claude.com/en/api/ip-addresses) si un pare-feu filtre l'accès).
+
 ### Gestion des Versions
 
 - **Auto-Update System**
@@ -456,7 +471,7 @@ npm run dev
 - 10 Go espace disque
 
 **Pour Développement:**
-- Go 1.21+
+- Go 1.25+
 - Node.js 18+
 - PostgreSQL 15+
 - 4 Go RAM minimum
@@ -965,7 +980,7 @@ BCRYPT_COST=13
 
 | Composant | Technologie | Rôle |
 |-----------|-------------|------|
-| **Backend** | Go 1.21 + Gin | Serveur API REST |
+| **Backend** | Go 1.25 + Gin | Serveur API REST |
 | **Frontend** | Vue.js 3 + Vite | Application SPA |
 | **Base de Données** | PostgreSQL 15 | Persistance données |
 | **ORM** | GORM | Abstraction BDD |

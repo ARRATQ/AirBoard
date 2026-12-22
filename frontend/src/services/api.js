@@ -1567,6 +1567,22 @@ export const chatbotsService = {
 }
 
 // Paramètres publics (palette, branding — accessible à tous les utilisateurs connectés)
+// Connexion d'assistants IA (serveur MCP)
+export const mcpService = {
+  async describeAuthorization(params) {
+    return (await api.get('/mcp/oauth/authorize', { params })).data
+  },
+  async decideAuthorization(data) {
+    return (await api.post('/mcp/oauth/authorize', data)).data
+  },
+  async getOverview() {
+    return (await api.get('/admin/mcp')).data
+  },
+  async revokeConnection(id) {
+    return (await api.delete(`/admin/mcp/connections/${id}`)).data
+  }
+}
+
 export const settingsService = {
   async getPublicSettings() {
     const response = await api.get('/settings/public')

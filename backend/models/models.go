@@ -243,9 +243,11 @@ type AppSettings struct {
 	CustomPalettes    string `json:"custom_palettes" gorm:"type:text;default:'[]'"`      // Palettes personnalisées (JSON)
 	NewsPerTab        int    `json:"news_per_tab" gorm:"default:5"`                      // Nombre d'articles par onglet sur la home
 	// Domaines e-mail autorisés à se connecter et à créer un compte (« a.ma, *.b.ma ») ; vide : tous
-	AllowedEmailDomains string    `json:"allowed_email_domains" gorm:"type:text;default:''"`
-	CreatedAt           time.Time `json:"created_at"`
-	UpdatedAt           time.Time `json:"updated_at"`
+	AllowedEmailDomains string `json:"allowed_email_domains" gorm:"type:text;default:''"`
+	// MCPEnabled : des assistants IA peuvent se connecter au serveur MCP (/mcp)
+	MCPEnabled bool      `json:"mcp_enabled" gorm:"column:mcp_enabled;default:false"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
 }
 
 // AppSettingsRequest pour les requêtes de mise à jour
@@ -266,6 +268,8 @@ type AppSettingsRequest struct {
 	NewsPerTab        int    `json:"news_per_tab"`        // Nombre d'articles par onglet (optionnel)
 	// Domaines e-mail autorisés (optionnel : absent, la liste ne change pas ; "" : tous)
 	AllowedEmailDomains *string `json:"allowed_email_domains"`
+	// Connexion d'assistants IA (optionnel : absent, le réglage ne change pas)
+	MCPEnabled *bool `json:"mcp_enabled"`
 }
 
 // ChangePasswordRequest pour les changements de mot de passe

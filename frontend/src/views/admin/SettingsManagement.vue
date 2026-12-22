@@ -472,6 +472,9 @@
             </div>
           </div>
 
+          <!-- Assistants IA (MCP) -->
+          <McpSettings v-model="form.mcp_enabled" />
+
           <!-- Default Group Configuration -->
           <div>
             <div class="section-header">
@@ -1009,6 +1012,7 @@ import { useAppStore } from '@/stores/app'
 import { useAuthStore } from '@/stores/auth'
 import { useConfirm } from '@/composables/useConfirm'
 import IconInput from '@/components/ui/IconInput.vue'
+import McpSettings from '@/components/admin/McpSettings.vue'
 import { PALETTES, generateCustomPalette, generatePaletteFromColors } from '@/config/palettes'
 
 const { t } = useI18n()
@@ -1045,6 +1049,7 @@ const form = reactive({
   welcome_message: '',
   signup_enabled: true,
   allowed_email_domains: '',
+  mcp_enabled: false,
   default_group_id: null,
   hero_image_url: '',
   hero_image_url_dark: '',
@@ -1165,6 +1170,7 @@ const loadSettings = async () => {
       signup_enabled: data.signup_enabled !== undefined ? data.signup_enabled : true,
       default_group_id: data.default_group_id || null,
       allowed_email_domains: data.allowed_email_domains || '',
+      mcp_enabled: data.mcp_enabled === true,
       hero_image_url: data.hero_image_url || '',
       hero_image_url_dark: data.hero_image_url_dark || '',
       hero_image_position: data.hero_image_position || 'center center',

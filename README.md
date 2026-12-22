@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)](https://docker.com)
-[![Go](https://img.shields.io/badge/Go-1.21+-00ADD8.svg)](https://golang.org)
+[![Go](https://img.shields.io/badge/Go-1.25+-00ADD8.svg)](https://golang.org)
 [![Vue.js](https://img.shields.io/badge/Vue.js-3.0+-4FC08D.svg)](https://vuejs.org)
 [![SSO](https://img.shields.io/badge/SSO-Authentik-orange.svg)](https://goauthentik.io)
 
@@ -369,6 +369,21 @@ Airboard transforms how organizations manage digital resources, internal communi
   text for its scope: whole site or own groups), and the administration guides for admins only
 - Written in the four languages and bundled with the app (`frontend/src/help/content/<lang>/`)
 
+### AI Assistants (MCP)
+
+AirBoard is an MCP server: Claude, or any assistant that supports remote MCP servers, can write and
+publish articles, events, polls and announcements for a person who is allowed to.
+
+1. Set `PUBLIC_URL` to the public HTTPS address of the site, exactly as people type it.
+2. Turn on **Settings → Access & authentication → Allow AI assistants to connect**, then save.
+3. In the assistant, add a custom connector with the address shown (`https://your-domain.com/mcp`).
+4. Sign in to AirBoard and approve the connection.
+
+The assistant has exactly the permissions of the person who approved it, publishes under their name
+and cannot delete anything. Administrators can disconnect it from the same page. Claude on the web
+connects from Anthropic's servers: the site must be reachable from the internet (see
+[Anthropic's IP addresses](https://docs.claude.com/en/api/ip-addresses) if a firewall filters access).
+
 ### Version Management
 
 - **Auto-Update System**
@@ -534,7 +549,7 @@ npm run dev
 - 10 GB disk space
 
 **For Development:**
-- Go 1.21+
+- Go 1.25+
 - Node.js 18+
 - PostgreSQL 15+
 - 4 GB RAM minimum
@@ -1043,7 +1058,7 @@ BCRYPT_COST=13
 
 | Component | Technology | Role |
 |-----------|------------|------|
-| **Backend** | Go 1.21 + Gin | REST API server |
+| **Backend** | Go 1.25 + Gin | REST API server |
 | **Frontend** | Vue.js 3 + Vite | SPA application |
 | **Database** | PostgreSQL 15 | Data persistence |
 | **ORM** | GORM | Database abstraction |
